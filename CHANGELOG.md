@@ -4,6 +4,13 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.5 – The main panel no longer opens by itself
+
+**Changed**
+- **MenMen Tools** no longer opens the main **MenMen Workflow** panel when After Effects starts. Open the main panel from `Window > Extensions > MenMen Workflow` when you need it.
+- Opening the main panel still opens MenMen Tools. A setting turns this off.
+- After Effects reopens a panel that was open when you quit. Close the main panel once and it stays closed.
+
 ## 1.0.4 – Add Solid message
 
 **Fixed**

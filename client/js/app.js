@@ -1127,7 +1127,7 @@
       toggle('AE native look (gray icons, no colored backgrounds)', 'native'),
       accent,
       el('div', 'sec', 'Panels'),
-      mainToggle('Open the main panel and Panel 1 together', 'together'),
+      mainToggle('Opening the main panel also opens MenMen Tools', 'together'),
       el('div', 'sec', 'Data'), data
     );
     if (S.file) form.appendChild(el('div', 'muted small', 'Settings file: ' + esc(S.file)));
@@ -1256,9 +1256,10 @@
   checkOrientation();
   render();
   loadHost();
-  // Main panel + Panel 1 (Quick Panel) open together: each one opens the other once when it starts.
+  // Opening the main panel also opens MenMen Tools. MenMen Tools (restored by After Effects at startup)
+  // no longer opens the main panel: open it from Window > Extensions when you want it.
   if (B.inCEP && S.data.main.together !== false) {
-    var partner = B.isBar ? null : B.isMain ? S.SLOTS[0] : (B.panelNo === '1' ? 'com.menmen.workflow.main' : null);
+    var partner = B.isMain && !B.isBar ? S.SLOTS[0] : null;
     if (partner) setTimeout(function () { B.openPanel(partner); }, 400);
   }
   // Updates: one panel checks GitHub a few seconds after AE starts (MenMen Tools first), the others only show the badge.

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "date": "2026-11-29",
   "notes": [
-    "Add Solid: no more \"Cancelled\" message after clicking OK in Solid Settings"
+    "The main MenMen Workflow panel no longer opens by itself when After Effects starts (close it once)"
   ]
 }
