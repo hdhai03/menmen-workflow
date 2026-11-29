@@ -718,3 +718,10 @@ body.native .ge-tool.ge-act { color: var(--text); }
 .w-alrow > .wr-to, .w-distrow > .wr-dist-lbl { flex: 0 0 74px; min-width: 74px; justify-content: center; }
 .w-split > .wr-by { justify-content: center; color: var(--muted); font-weight: 400; background: transparent; border-color: transparent; padding: 0 6px 0 2px; min-width: 0; }
 .w-distrow > .wr-dist-lbl { padding: 0; }
+/* Solid Settings (Add > Solid) */
+.sd-size { display: flex; align-items: flex-end; gap: 6px; }
+.sd-size .field { flex: 1; min-width: 0; }
+.sd-size .btn { flex: none; }
+.sd-color { display: flex; align-items: center; gap: 6px; }
+.sd-color input[type=color] { width: 44px; height: 26px; }
+.sd-color .sd-hex { width: 90px; font-family: ui-monospace, monospace; }

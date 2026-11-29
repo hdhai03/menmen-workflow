@@ -1,7 +1,7 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "date": "2026-11-29",
   "notes": [
-    "Add Solid: Solid Settings runs like Layer > New > Solid (the solid is no longer lost)"
+    "Add Solid: own Solid Settings (name, size = comp size, color) - the solid goes into the active comp"
   ]
 }

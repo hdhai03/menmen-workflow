@@ -770,6 +770,39 @@
     ['text', 'Text', 'Text layer: centered, anchor in the middle, at the comp center', '<path d="M3 4V3h10v1M8 3v10M6 13h4"/>'],
     ['shape', 'Shape', 'Shape layer with a rectangle · Alt: empty shape layer', '<path d="M8 2l6 10H2z"/>']
   ];
+  // Solid Settings like Layer > New > Solid: name, width / height (comp size by default), color.
+  // Built here because After Effects' own command acts on the Project panel when a panel has the focus.
+  function solidDialog(d, ctx, ev) {
+    var U = window.UI;
+    ctx.query('exportInfo', {}).then(function (r) {
+      var c = null; try { c = JSON.parse(r && r.ok ? r.msg : 'null'); } catch (x) { c = null; }
+      if (!c) c = { w: 1920, h: 1080, name: 'Comp 1' };
+      var form = el('div', 'form solid-form');
+      form.innerHTML = '<label class="field"><span>Name</span><input class="input sd-name"></label>' +
+        '<div class="sd-size"><label class="field"><span>Width</span><input class="input sd-w" type="number" min="1" max="30000"></label>' +
+        '<label class="field"><span>Height</span><input class="input sd-h" type="number" min="1" max="30000"></label>' +
+        '<button class="btn sd-comp" title="Width and height of the comp">Make Comp Size</button></div>' +
+        '<label class="field"><span>Color</span><span class="sd-color"><input type="color" class="sd-col"><input class="input sd-hex" maxlength="7"></span></label>';
+      var q = function (s) { return form.querySelector(s); };
+      q('.sd-name').value = 'Solid';
+      q('.sd-w').value = c.w; q('.sd-h').value = c.h;
+      var col = d.solidColor || '#808080';
+      q('.sd-col').value = col; q('.sd-hex').value = col.toUpperCase();
+      q('.sd-col').addEventListener('input', function () { q('.sd-hex').value = q('.sd-col').value.toUpperCase(); });
+      q('.sd-hex').addEventListener('input', function () { var v = q('.sd-hex').value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) q('.sd-col').value = (v[0] === '#' ? v : '#' + v).toLowerCase(); });
+      q('.sd-comp').addEventListener('click', function (e2) { e2.preventDefault(); q('.sd-w').value = c.w; q('.sd-h').value = c.h; });
+      var ok = function () {
+        var hex = q('.sd-col').value, rgb = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16) / 255; });
+        d.solidColor = hex; ctx.save();
+        ctx.run('addLayer', { kind: 'solid', color: rgb, name: q('.sd-name').value.trim() || 'Solid',
+          w: Math.max(1, Math.round(Number(q('.sd-w').value) || c.w)), h: Math.max(1, Math.round(Number(q('.sd-h').value) || c.h)) }, ev);
+      };
+      form.addEventListener('keydown', function (e3) { if (e3.key === 'Enter') { e3.preventDefault(); ok(); U.close(); } });
+      U.dialog('Solid Settings', form, [{ label: 'Cancel' }, { label: 'OK', primary: true, onClick: ok }]);
+      setTimeout(function () { q('.sd-name').select(); }, 30);
+    });
+  }
+
   W.addRow = function (d, ctx) {
     var root = el('div', 'w w-row w-add');
     root.appendChild(el('span', 'wr-lbl', 'Add'));
@@ -778,7 +811,7 @@
       b.title = a[2];
       b.addEventListener('click', function (e) {
         stop(e);
-        if (a[0] === 'solid' && !e.altKey) return ctx.run('newSolid', {}, e);  // After Effects' Solid Settings dialog
+        if (a[0] === 'solid' && !e.altKey) return solidDialog(d, ctx, e);  // Solid Settings: name, size, color
         ctx.run('addLayer', { kind: a[0] }, e);
       });
       root.appendChild(b);

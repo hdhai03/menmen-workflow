@@ -4,6 +4,18 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.7 – Add Solid with its own Solid Settings
+
+**Fixed**
+- **Add > Solid** created a solid in the Project panel only: not in the comp, and not at the comp size. While a MenMen panel has the focus, After Effects runs *Layer > New > Solid* for the Project panel.
+- Clicking **Solid** now opens the plugin's own **Solid Settings**. The solid is added to the active comp, at its center and above the selected layer.
+  - **Name**.
+  - **Width / Height**: the comp size by default, plus a *Make Comp Size* button.
+  - **Color**: a color picker plus a hex field. The last color is remembered.
+  - **Enter** or **OK** creates the solid.
+  - **Alt** still adds an instant comp-size solid in the last color.
+- Solids left in the Project panel by 1.0.4–1.0.6 can be deleted (*File > Dependencies > Remove Unused Footage*).
+
 ## 1.0.6 – Add Solid fixed
 
 **Fixed**

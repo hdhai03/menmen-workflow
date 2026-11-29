@@ -115,9 +115,12 @@
         var L, k = o.kind || "solid", cx = c.width / 2, cy = c.height / 2;
         switch (k) {
             case "solid":
-                // (the Solid Settings dialog is newSolid, run outside an undo group)
+                // o.name / o.w / o.h / o.color come from the panel's Solid Settings dialog
                 // Alt: an instant comp-size solid in the last color used
-                L = c.layers.addSolid(o.color || lastColor, MMW.uniqueLayerName(c, "Solid"), c.width, c.height, c.pixelAspect, c.duration);
+                if (o.color) lastColor = o.color;
+                L = c.layers.addSolid(o.color || lastColor, MMW.uniqueLayerName(c, o.name || "Solid"),
+                    Math.round(o.w || c.width), Math.round(o.h || c.height), c.pixelAspect, c.duration);
+                L.transform.position.setValue([cx, cy]);
                 break;
             case "adjustment":
                 L = c.layers.addSolid([1, 1, 1], MMW.uniqueLayerName(c, "Adjustment Layer"), c.width, c.height, c.pixelAspect, c.duration);
@@ -172,22 +175,6 @@
         }
         place(c, L);
         return L.name;
-    };
-
-    // Layer > New > Solid: After Effects' own Solid Settings dialog (name, size, color). Read-only for
-    // MMW.run, so it is not wrapped in an undo group: the command records its own "New Solid" undo step,
-    // and running it inside a script undo group lost the new solid.
-    T.newSolid = function () {
-        var c = MMW.comp(), before = c.numLayers, sid = 0;
-        try { sid = app.findMenuCommandId("Solid..."); } catch (e0) {}
-        if (!sid) sid = 2038;
-        app.executeCommand(sid);
-        if (c.numLayers > before) {
-            var made = c.selectedLayers.length ? c.selectedLayers[0] : c.layer(1);
-            try { lastColor = made.source.mainSource.color; } catch (e1) {}
-            return made.name;
-        }
-        return "";
     };
 
     // ---------- split text ----------
