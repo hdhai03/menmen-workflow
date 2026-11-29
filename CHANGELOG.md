@@ -4,6 +4,14 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.15 – Text Box parented to its text
+
+**Changed**
+- **Text Box Generator** parents the box to its text, like MoBar. The box moves, scales and rotates with the text.
+- **Ctrl+D on both layers**: After Effects parents the new box to the new text. The new box reads its size from its own parent, so editing text 2 resizes box 2.
+- **Fallbacks**: without a text parent, the box follows the text layer right above it, then the text's name.
+- **Older boxes**: select them and run the tool. Each is parented to the text above it and relinked.
+
 ## 1.0.14 – Text Box stays linked after duplicating
 
 **Fixed**

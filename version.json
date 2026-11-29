@@ -1,7 +1,7 @@
 {
-  "version": "1.0.14",
+  "version": "1.0.15",
   "date": "2026-11-29",
   "notes": [
-    "Text Box: a duplicated text + box pair stays linked (select old boxes and run the tool to relink them)"
+    "Text Box: the box is parented to its text; duplicated pairs follow their own text (size, position, rotation)"
   ]
 }

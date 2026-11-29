@@ -93,15 +93,19 @@
     };
 
     // Text Box: a background shape layer that resizes with the text (padding / roundness sliders).
-    // The box follows the text layer right above it, so duplicating both (Ctrl+D) gives a new pair that
-    // stays linked; the text's name is only the fallback when the layer above is not a text layer.
+    // The box is parented to its text (like MoBar): Ctrl+D on both gives a new pair whose box is parented
+    // to the new text, and the box reads its size from its parent - so editing text 2 resizes box 2.
+    // Without a text parent it falls back to the text layer right above it, then to the text's name.
     function boxExpr(textName) {
-        return "var t;\ntry { t = thisComp.layer(index - 1); t.text.sourceText; } catch (e) { t = thisComp.layer(" + MMW.quote(textName) + "); }\n";
+        return "var t = null;\n" +
+            "try { if (hasParent) { parent.text.sourceText; t = parent; } } catch (e0) { t = null; }\n" +
+            "if (!t) { try { t = thisComp.layer(index - 1); t.text.sourceText; } catch (e1) { t = thisComp.layer(" + MMW.quote(textName) + "); } }\n" +
+            "var child = hasParent && parent.index == t.index;  // parented: the box already scales with the text\n";
     }
     function linkBox(box, textName) {
         var rect = box.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Shape - Rect");
         rect.property("ADBE Vector Rect Size").expression = boxExpr(textName) +
-            "var r=t.sourceRectAtTime(time,false), s=t.transform.scale/100;\n" +
+            "var r=t.sourceRectAtTime(time,false), s=child?[1,1]:t.transform.scale/100;\n" +
             "[r.width*s[0]+2*effect(\"Padding X\")(1), r.height*s[1]+2*effect(\"Padding Y\")(1)];";
         rect.property("ADBE Vector Rect Position").expression = boxExpr(textName) +
             "var r=t.sourceRectAtTime(time,false);\nfromComp(t.toComp([r.left+r.width/2, r.top+r.height/2]));";
@@ -117,6 +121,13 @@
         for (i = 0; i < sel.length; i++) {
             if (!isTextBox(sel[i])) continue;
             var above = sel[i].index > 1 ? c.layer(sel[i].index - 1) : null;
+            if (above instanceof TextLayer && sel[i].parent !== above) {
+                var bl = sel[i].locked; sel[i].locked = false;
+                sel[i].parent = null;
+                sel[i].transform.anchorPoint.setValue([0, 0]); sel[i].transform.position.setValue([0, 0]);
+                sel[i].setParentWithJump(above);  // box space = text space
+                sel[i].locked = bl;
+            }
             linkBox(sel[i], above instanceof TextLayer ? above.name : sel[i].name.replace(/ Box( \d+)?$/, ""));
             fixed++;
         }
@@ -141,6 +152,7 @@
             MMW.addEffect(box, "ADBE Slider Control", "Padding X").property(1).setValue(Number(o.padX) || 24);
             MMW.addEffect(box, "ADBE Slider Control", "Padding Y").property(1).setValue(Number(o.padY) || 14);
             MMW.addEffect(box, "ADBE Slider Control", "Roundness").property(1).setValue(Number(o.round) || 8);
+            box.setParentWithJump(L);  // anchor / position [0,0] in the text's own space
             linkBox(box, L.name);
             made++;
         }
