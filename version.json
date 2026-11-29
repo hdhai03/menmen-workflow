@@ -1,7 +1,7 @@
 {
-  "version": "1.0.12",
+  "version": "1.0.13",
   "date": "2026-11-29",
   "notes": [
-    "Stagger: every moved keyframe stays selected, across several layers / properties"
+    "Scripts: New script from code - paste a script, name it, it becomes a tool (right-click to edit or delete)"
   ]
 }

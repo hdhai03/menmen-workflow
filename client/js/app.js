@@ -180,6 +180,12 @@
       }));
     }
     row.addEventListener('click', function (e) { runTool(t, e); });
+    if (isPastedScript(t)) row.addEventListener('contextmenu', function (e) {  // your own .jsx: edit / delete
+      e.preventDefault();
+      U.menu(e.clientX, e.clientY, [{ header: t.name },
+        { label: 'Edit code…', onClick: function () { scriptCodeDialog(t); } },
+        { label: 'Delete script', danger: true, onClick: function () { deleteScript(t); } }]);
+    });
     hoverTip(row, tipTool(t));
     return row;
   }
@@ -552,6 +558,7 @@
       { label: 'Open Timer (Pomodoro / Countdown)', onClick: function () { if (!B.openPanel('com.menmen.workflow.timer')) U.toast('(preview) open client/timer.html', true); } },
       { label: 'Open Scripts folder', onClick: function (e) { exec('openScriptsFolder', { root: B.extPath }, e, 'Scripts'); } },
       { label: 'Refresh Scripts', onClick: function () { loadLibrary(true); } },
+      { label: 'New script from code…', onClick: function () { scriptCodeDialog(null); } },
       '-',
       { header: 'Sub panels' }
     ].concat(S.SLOTS.map(function (ext, i) {
@@ -1267,8 +1274,44 @@
       if (notify) U.toast(list.length + ' script(s) found', true);
     });
   }
+  // ---- scripts pasted as code: saved as .jsx in Documents/MenMen Workflow/Scripts, like any script there ----
+  var DOCS = (B.systemPath('myDocuments') || '').replace(/\\/g, '/');
+  var USER_SCRIPTS = DOCS ? DOCS + '/MenMen Workflow/Scripts' : '';
+  function isPastedScript(t) { return t.cat === 'scripts' && t.src === 'user' && /\.jsx$/i.test(t.file || '') && !!(t.opts && t.opts.path); }
+  function scriptCodeDialog(t) {
+    var form = el('div', 'form');
+    var nm = el('input', 'input'), ta = el('textarea', 'input code');
+    nm.placeholder = 'My Script'; ta.rows = 16; ta.spellcheck = false;
+    ta.placeholder = '// paste the script here, e.g.\nvar comp = app.project.activeItem;\ncomp.layers.addNull();';
+    if (t) {
+      nm.value = t.file.replace(/\.jsx$/i, '');
+      ta.value = String(B.fs.read(t.opts.path) || '').replace(/^\uFEFF/, '');
+    }
+    ta.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); } });
+    var f1 = el('label', 'field', '<span>Name</span>'); f1.appendChild(nm);
+    var f2 = el('label', 'field', '<span>ExtendScript code</span>'); f2.appendChild(ta);
+    form.append(f1, f2, el('div', 'muted small', 'Saved as a .jsx in Documents/MenMen Workflow/Scripts: it shows up in Scripts, can be starred, searched and added to your panels. Right-click it there to edit or delete it.'));
+    U.dialog(t ? 'Edit script' : 'New script from code', form, [{ label: 'Cancel' }, { label: t ? 'Save' : 'Add script', primary: true, onClick: function () {
+      var name = nm.value.trim().replace(/[\\\/:*?"<>|]/g, '_'), code = ta.value;
+      if (!name) { U.toast('Give the script a name', false); return false; }
+      if (!code.trim()) { U.toast('Paste some code', false); return false; }
+      if (!B.fs.available || !USER_SCRIPTS) { U.toast('(preview) scripts can be saved inside After Effects', false); return false; }
+      var path = USER_SCRIPTS + '/' + name + '.jsx';
+      if ((!t || t.opts.path.replace(/\\/g, '/') !== path) && window.cep.fs.stat(path).err === 0) { U.toast('A script named "' + name + '" already exists', false); return false; }
+      if (!B.fs.write(path, '\uFEFF' + code)) { U.toast('Could not write ' + path, false); return false; }  // BOM: ExtendScript reads it as UTF-8
+      if (t && t.opts.path.replace(/\\/g, '/') !== path) B.fs.remove(t.opts.path);  // renamed
+      U.toast((t ? 'Saved ' : 'Added ') + name, true);
+      loadLibrary(true);
+    } }]);
+    setTimeout(function () { (t ? ta : nm).focus(); }, 30);
+  }
+  function deleteScript(t) {
+    U.dialog('Delete "' + t.name + '"?', el('p', null, 'The file ' + esc(t.file) + ' is removed from Documents/MenMen Workflow/Scripts.'), [{ label: 'Cancel' },
+      { label: 'Delete', danger: true, onClick: function () { B.fs.remove(t.opts.path); loadLibrary(true); } }]);
+  }
   function scriptButtons() {
     return [
+      svgBtn('', 'New script from code (paste a script)', ICONS.plus, function () { scriptCodeDialog(null); }),
       svgBtn('', 'Refresh scripts', ICONS.refresh, function () { loadLibrary(true); }),
       svgBtn('', 'Open your Scripts folder (Alt: bundled library folder)', ICONS.folder, function (e) {
         exec('openScriptsFolder', { root: B.extPath }, e, 'Scripts');
@@ -1276,7 +1319,7 @@
     ];
   }
   function scriptsEmpty() {
-    return el('div', 'empty', 'No scripts yet. Put .jsx, .jsxbin or .ffx files in Documents/MenMen Workflow/Scripts (folder icon above), then click Refresh.');
+    return el('div', 'empty', 'No scripts yet. Click + above to paste a script, or put .jsx, .jsxbin or .ffx files in Documents/MenMen Workflow/Scripts (folder icon), then click Refresh.');
   }
 
   // ============ diagnostics ============

@@ -4,6 +4,15 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.13 – Add a script by pasting its code
+
+**Added**
+- **New script from code**: paste a script, give it a name, and it becomes a tool in **Scripts**. Open it with the **+** button in the Scripts header or from the main menu.
+  - It is saved as a `.jsx` in `Documents/MenMen Workflow/Scripts` (UTF-8, so Vietnamese comments are fine).
+  - Like any script there, it can be starred, searched and added to your panels.
+  - **Right-click** a pasted script in Scripts to **Edit code…** (rename it too) or **Delete script**.
+- The *Scriptlet* item type (Add New Item) is still there for short snippets that live only inside one panel.
+
 ## 1.0.12 – Stagger keeps all keys selected
 
 **Fixed**

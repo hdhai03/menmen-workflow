@@ -2,7 +2,7 @@
 
 An extension for **Adobe After Effects 2022+** (CEP). It brings scripts, widgets and expressions together in **one main panel plus dockable sub panels** to speed up motion design work.
 
-## Features (v1.0.12)
+## Features (v1.0.13)
 
 What changed in each version: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -124,7 +124,7 @@ One `Metronome` null drives the beat tools (BPM, Beats per Bar, Start Time, Mode
 - **Beat Counter**: a text layer showing `BAR n  BEAT m`.
 
 ### Script library
-Every `.jsx`, `.jsxbin` and `.ffx` file in `library/` (inside the extension) or in `Documents/MenMen Workflow/Scripts` appears in the **Scripts** category. Scripts can be favorited, searched, docked and added to user panels like built-in tools; `.ffx` presets are applied to the selected layers. Use the folder and refresh icons in the Scripts header after adding files. Files in `library/` are git-ignored so third-party scripts are not published with this repo.
+Every `.jsx`, `.jsxbin` and `.ffx` file in `library/` (inside the extension) or in `Documents/MenMen Workflow/Scripts` appears in the **Scripts** category. Scripts can be favorited, searched, docked and added to user panels like built-in tools; `.ffx` presets are applied to the selected layers. Use the folder and refresh icons in the Scripts header after adding files. **New script from code** (+ in the Scripts header, or the main menu) saves a pasted script as a `.jsx` there; right-click it to edit or delete it. Files in `library/` are git-ignored so third-party scripts are not published with this repo.
 
 Expression-driven tools add sliders so you can tweak them later (Wiggle Freq/Amp, Spin, Fade, Counter…). Hold **Alt / Shift / Ctrl** while clicking for alternate modes; the small A/S/C letters next to a tool name show which modes it has.
 
