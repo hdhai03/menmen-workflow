@@ -1,7 +1,7 @@
 {
-  "version": "1.0.13",
+  "version": "1.0.14",
   "date": "2026-11-29",
   "notes": [
-    "Scripts: New script from code - paste a script, name it, it becomes a tool (right-click to edit or delete)"
+    "Text Box: a duplicated text + box pair stays linked (select old boxes and run the tool to relink them)"
   ]
 }

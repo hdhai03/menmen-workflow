@@ -4,6 +4,14 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.14 – Text Box stays linked after duplicating
+
+**Fixed**
+- **Text Box Generator**: after duplicating the text and its box (Ctrl+D), the new box still followed the original text, because it found the text by name.
+  - The box now follows the **text layer right above it**, so a duplicated pair stays linked.
+  - The text's name is only used when the layer above is not a text layer.
+- **Older boxes**: select them and run Text Box Generator again. They are relinked to the text layer above them, and no new box is made.
+
 ## 1.0.13 – Add a script by pasting its code
 
 **Added**

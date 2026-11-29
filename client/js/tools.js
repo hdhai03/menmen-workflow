@@ -303,7 +303,7 @@
     { id: 'numberCounter', name: 'Number Counter', cat: 'text', icon: 'counter', desc: 'Counting number text (Counter slider).',
       params: [P.num('from', 'From', 0), P.num('to', 'To', 100), P.num('seconds', 'Duration (seconds)', 2), P.num('decimals', 'Decimals', 0, { min: 0, max: 6 }),
         P.check('separator', 'Thousands separator', true), P.text('prefix', 'Prefix', ''), P.text('suffix', 'Suffix', '')] },
-    { id: 'textBox', name: 'Text Box Generator', cat: 'text', icon: 'textBox', desc: 'A background that resizes with the text.',
+    { id: 'textBox', name: 'Text Box Generator', cat: 'text', icon: 'textBox', desc: 'A background that resizes with the text; it follows the text layer right above it, so Ctrl+D on both makes a new linked pair. Select old boxes to relink them.',
       params: [P.num('padX', 'Horizontal padding', 24), P.num('padY', 'Vertical padding', 14), P.num('round', 'Roundness', 8)] },
 
     // ---------------- Animation ----------------

@@ -93,9 +93,38 @@
     };
 
     // Text Box: a background shape layer that resizes with the text (padding / roundness sliders).
+    // The box follows the text layer right above it, so duplicating both (Ctrl+D) gives a new pair that
+    // stays linked; the text's name is only the fallback when the layer above is not a text layer.
+    function boxExpr(textName) {
+        return "var t;\ntry { t = thisComp.layer(index - 1); t.text.sourceText; } catch (e) { t = thisComp.layer(" + MMW.quote(textName) + "); }\n";
+    }
+    function linkBox(box, textName) {
+        var rect = box.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Shape - Rect");
+        rect.property("ADBE Vector Rect Size").expression = boxExpr(textName) +
+            "var r=t.sourceRectAtTime(time,false), s=t.transform.scale/100;\n" +
+            "[r.width*s[0]+2*effect(\"Padding X\")(1), r.height*s[1]+2*effect(\"Padding Y\")(1)];";
+        rect.property("ADBE Vector Rect Position").expression = boxExpr(textName) +
+            "var r=t.sourceRectAtTime(time,false);\nfromComp(t.toComp([r.left+r.width/2, r.top+r.height/2]));";
+        rect.property("ADBE Vector Rect Roundness").expression = "effect(\"Roundness\")(1)";
+    }
+    function isTextBox(L) {
+        try { return L instanceof ShapeLayer && !!L.property("ADBE Effect Parade").property("Padding X") && !!L.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Shape - Rect"); } catch (e) { return false; }
+    }
     T.textBox = function (o) {
-        var c = MMW.comp(), list = textLayers(c), made = 0;
-        for (var i = 0; i < list.length; i++) {
+        var c = MMW.comp(), made = 0, fixed = 0, i;
+        // boxes selected (made before this version): relink them to the text layer right above
+        var sel = c.selectedLayers;
+        for (i = 0; i < sel.length; i++) {
+            if (!isTextBox(sel[i])) continue;
+            var above = sel[i].index > 1 ? c.layer(sel[i].index - 1) : null;
+            linkBox(sel[i], above instanceof TextLayer ? above.name : sel[i].name.replace(/ Box( \d+)?$/, ""));
+            fixed++;
+        }
+        var list = [];
+        for (i = 1; i <= c.numLayers; i++) if (c.layer(i) instanceof TextLayer && c.layer(i).selected) list.push(c.layer(i));
+        if (!list.length && fixed) return "Relinked " + fixed + " text box(es) to the text layer above them.";
+        if (!list.length) MMW.fail("Select text layers (or text boxes to relink).");
+        for (i = 0; i < list.length; i++) {
             var L = list[i];
             var box = c.layers.addShape();
             box.name = MMW.uniqueLayerName(c, L.name + " Box");
@@ -112,16 +141,9 @@
             MMW.addEffect(box, "ADBE Slider Control", "Padding X").property(1).setValue(Number(o.padX) || 24);
             MMW.addEffect(box, "ADBE Slider Control", "Padding Y").property(1).setValue(Number(o.padY) || 14);
             MMW.addEffect(box, "ADBE Slider Control", "Roundness").property(1).setValue(Number(o.round) || 8);
-            var ref = "thisComp.layer(" + MMW.quote(L.name) + ")";
-            var rect = box.property("ADBE Root Vectors Group").property(1).property("ADBE Vectors Group").property("ADBE Vector Shape - Rect");
-            rect.property("ADBE Vector Rect Size").expression =
-                "var t=" + ref + ", r=t.sourceRectAtTime(time,false), s=t.transform.scale/100;\n" +
-                "[r.width*s[0]+2*effect(\"Padding X\")(1), r.height*s[1]+2*effect(\"Padding Y\")(1)];";
-            rect.property("ADBE Vector Rect Position").expression =
-                "var t=" + ref + ", r=t.sourceRectAtTime(time,false);\nfromComp(t.toComp([r.left+r.width/2, r.top+r.height/2]));";
-            rect.property("ADBE Vector Rect Roundness").expression = "effect(\"Roundness\")(1)";
+            linkBox(box, L.name);
             made++;
         }
-        return "Created " + made + " text box(es).";
+        return "Created " + made + " text box(es)" + (fixed ? ", relinked " + fixed : "") + ".";
     };
 })();
