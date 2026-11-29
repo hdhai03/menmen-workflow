@@ -4,6 +4,13 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.3 – Area Effector guide stays folded
+
+**Changed**
+- **Area Effector tools**: the dashed field guide layer (*Area Effector Field*) used to open up in the timeline with all its contents (paths, strokes, dashes) every time a tool was applied.
+  - It is now created folded: scripts cannot fold a layer they just built, so a folded copy replaces it.
+  - The guide is not left selected.
+
 ## 1.0.2 – Stagger offsets keyframes
 
 **Added**

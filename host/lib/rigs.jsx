@@ -153,6 +153,9 @@
         g.transform.rotation.expression = "try{" + CT + ".transform.rotation}catch(e){0}";
         g.transform.scale.expression = "var s=" + CT + ".transform.scale;[s[0],s[1]];";
         g.transform.opacity.expression = CT + ".effect(\"Show Field\")(1)==1?100:0;";
+        // a layer built by a script stays twirled open in the timeline (scripts cannot fold it);
+        // its duplicate comes out folded, so the folded copy replaces it
+        try { var folded = g.duplicate(); g.remove(); g = folded; g.name = name; g.selected = false; } catch (eD) {}
         g.moveAfter(ctrl);
         g.locked = true;
     }

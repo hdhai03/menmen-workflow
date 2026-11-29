@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "date": "2026-11-27",
+  "version": "1.0.3",
+  "date": "2026-11-29",
   "notes": [
-    "Stagger offsets selected keyframes: per layer, per property, or spreads the keys of one property"
+    "Area Effector: the field guide layer no longer opens up in the timeline when a tool is applied"
   ]
 }
