@@ -4,6 +4,12 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.8 – Decompose null in the middle of the comp
+
+**Changed**
+- **Decompose**: the control null (*UnPreComp - …*) is now placed in the **middle of the comp**, above the decomposed layers.
+- The layers also land exactly where they were seen. A precomp layer that was moved, scaled or rotated used to drop its layers at the precomp's own coordinates.
+
 ## 1.0.7 – Add Solid with its own Solid Settings
 
 **Fixed**

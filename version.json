@@ -1,7 +1,7 @@
 {
-  "version": "1.0.7",
+  "version": "1.0.8",
   "date": "2026-11-29",
   "notes": [
-    "Add Solid: own Solid Settings (name, size = comp size, color) - the solid goes into the active comp"
+    "Decompose: the control null sits in the middle of the comp; layers keep the place they had in the precomp layer"
   ]
 }

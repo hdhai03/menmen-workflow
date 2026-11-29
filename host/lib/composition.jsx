@@ -163,7 +163,8 @@
             var sc = L.source;
             if (L.timeRemapEnabled) warn = " (Time Remap ignored)";
 
-            var nul = MMW.newNull(c, MMW.uniqueLayerName(c, "UnPreComp - " + L.name));
+            // a temporary null with the precomp layer's transform puts the copies exactly where they were seen
+            var nul = MMW.newNull(c, "__mmw_decompose__");
             nul.threeDLayer = L.threeDLayer;
             nul.moveBefore(L);
             var props = ["ADBE Anchor Point", "ADBE Position", "ADBE Scale", "ADBE Rotate Z"];
@@ -172,7 +173,7 @@
                 var sp = L.transform.property(props[p]), dp = nul.transform.property(props[p]);
                 if (sp && dp) MMW.copyPropValue(sp, dp);
             }
-            if (L.parent) nul.setParentWithJump(L.parent);
+            if (L.parent) nul.parent = L.parent;
 
             var before = {};
             for (var b = 1; b <= c.numLayers; b++) before[c.layer(b).id] = true;
@@ -188,12 +189,20 @@
                 copies[m].moveBefore(L);
                 copies[m].startTime += L.startTime;
             }
-            // Restore inner parenting; top-level layers get parented to the null.
+            // Restore inner parenting; top-level layers follow the precomp layer's transform (parent, no jump)
+            var tops = [];
             for (var q = 0; q < copies.length; q++) {
                 var orig = sc.layer(q + 1);
-                if (orig.parent) copies[q].setParentWithJump(copies[orig.parent.index - 1]);
-                else copies[q].setParentWithJump(nul);
+                if (orig.parent) copies[q].parent = copies[orig.parent.index - 1];
+                else { copies[q].parent = nul; tops.push(copies[q]); }
             }
+            // then they move over to the control null in the middle of the comp, keeping their place
+            var ctrl = MMW.newNull(c, MMW.uniqueLayerName(c, "UnPreComp - " + L.name));
+            ctrl.threeDLayer = L.threeDLayer;
+            ctrl.transform.position.setValue(L.threeDLayer ? [c.width / 2, c.height / 2, 0] : [c.width / 2, c.height / 2]);
+            ctrl.moveBefore(copies.length ? copies[0] : L);
+            for (var tp = 0; tp < tops.length; tp++) tops[tp].setParentWithJump(ctrl);
+            nul.remove();
             if (o.alt) { L.enabled = false; L.shy = true; } else L.remove();
             count++;
         }

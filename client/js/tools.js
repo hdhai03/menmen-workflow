@@ -216,7 +216,7 @@
     { id: 'cropComp', name: 'Auto Crop Comps', cat: 'composition', desc: 'Crops precomps to their visible content.' },
     { id: 'autoTrimComp', name: 'Auto Trim Comp', cat: 'composition', icon: 'trim', desc: 'Fits the work area to the layers.', mods: { alt: 'Also change comp duration' } },
     { id: 'preCompose', name: 'Pre-Compose', cat: 'composition', desc: 'Pre-composes the selected layers (Move all attributes).', mods: { alt: 'Leave attributes (1 layer)' } },
-    { id: 'unPreComp', name: 'Decompose', cat: 'composition', desc: 'Moves the layers of a precomp into the current comp.', mods: { alt: 'Keep the precomp layer' } },
+    { id: 'unPreComp', name: 'Decompose', cat: 'composition', desc: 'Moves the layers of a precomp into the current comp, where they were seen; a control null in the middle of the comp holds them.', mods: { alt: 'Keep the precomp layer' } },
     { id: 'compDuplicator', name: 'Duplicate Comps', cat: 'composition', desc: 'Duplicates comps + nested comps and fixes comp("…") expressions.', mods: { alt: 'Put into a new folder' } },
     { id: 'cropToLayer', name: 'Crop Comp to Layer', cat: 'composition', icon: 'cropComp', desc: 'Crops the active comp to the bounds of the selected layer(s); layers using this comp stay in place.' },
     { id: 'trash', name: 'Trash Disabled', cat: 'composition', icon: 'trash', desc: 'Removes disabled effects and disabled expressions from the selected layers (or the whole comp).', mods: { alt: 'Whole comp' } },
