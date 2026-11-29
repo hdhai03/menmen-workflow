@@ -119,7 +119,8 @@
                     var before = c.numLayers, sid = 0;
                     try { sid = app.findMenuCommandId("Solid..."); } catch (e0) {}
                     app.executeCommand(sid || 2038);
-                    if (c.numLayers === before) return "Cancelled";
+                    // the dialog may still be open when the command returns: no "Cancelled" guess here
+                    if (c.numLayers === before) return "Solid Settings";
                     var made = c.selectedLayers.length ? c.selectedLayers[0] : c.layer(1);
                     try { lastColor = made.source.mainSource.color; } catch (e1) {}
                     return made.name;

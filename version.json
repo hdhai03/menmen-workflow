@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "date": "2026-11-29",
   "notes": [
-    "Area Effector: the field guide layer no longer opens up in the timeline when a tool is applied"
+    "Add Solid: no more \"Cancelled\" message after clicking OK in Solid Settings"
   ]
 }

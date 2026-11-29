@@ -4,6 +4,11 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.4 – Add Solid message
+
+**Fixed**
+- **Add > Solid** said *Cancelled* after you clicked OK in Solid Settings, although the solid was created. After Effects can return from the command before the dialog closes. The message no longer guesses: it shows the new solid's name, or *Solid Settings*.
+
 ## 1.0.3 – Area Effector guide stays folded
 
 **Changed**
