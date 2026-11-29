@@ -173,7 +173,7 @@
                 var sp = L.transform.property(props[p]), dp = nul.transform.property(props[p]);
                 if (sp && dp) MMW.copyPropValue(sp, dp);
             }
-            if (L.parent) nul.parent = L.parent;
+            if (L.parent) nul.setParentWithJump(L.parent);  // keeps the copied (local) values
 
             var before = {};
             for (var b = 1; b <= c.numLayers; b++) before[c.layer(b).id] = true;
@@ -189,19 +189,21 @@
                 copies[m].moveBefore(L);
                 copies[m].startTime += L.startTime;
             }
-            // Restore inner parenting; top-level layers follow the precomp layer's transform (parent, no jump)
+            // Restore inner parenting; top-level layers take on the precomp layer's transform.
+            // setParentWithJump keeps the child's own values (so it ends up where it was seen through the
+            // precomp layer); assigning .parent keeps the child where it is on screen.
             var tops = [];
             for (var q = 0; q < copies.length; q++) {
                 var orig = sc.layer(q + 1);
-                if (orig.parent) copies[q].parent = copies[orig.parent.index - 1];
-                else { copies[q].parent = nul; tops.push(copies[q]); }
+                if (orig.parent) copies[q].setParentWithJump(copies[orig.parent.index - 1]);
+                else { copies[q].setParentWithJump(nul); tops.push(copies[q]); }
             }
             // then they move over to the control null in the middle of the comp, keeping their place
             var ctrl = MMW.newNull(c, MMW.uniqueLayerName(c, "UnPreComp - " + L.name));
             ctrl.threeDLayer = L.threeDLayer;
             ctrl.transform.position.setValue(L.threeDLayer ? [c.width / 2, c.height / 2, 0] : [c.width / 2, c.height / 2]);
             ctrl.moveBefore(copies.length ? copies[0] : L);
-            for (var tp = 0; tp < tops.length; tp++) tops[tp].setParentWithJump(ctrl);
+            for (var tp = 0; tp < tops.length; tp++) tops[tp].parent = ctrl;  // stays where it is on screen
             nul.remove();
             if (o.alt) { L.enabled = false; L.shy = true; } else L.remove();
             count++;

@@ -4,6 +4,12 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.10 – Decompose keeps the layers in place
+
+**Fixed**
+- **Decompose** (1.0.8) moved the layers when it put the control null in the middle of the comp. In After Effects scripting, *setParentWithJump* keeps a layer's values, so the layer moves on screen, and *parent* keeps it in place; 1.0.8 used them the wrong way round.
+- The layers now stay exactly where they were seen, and the null sits in the middle of the comp.
+
 ## 1.0.9 – Keyframes stay selected
 
 **Fixed**
