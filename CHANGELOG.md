@@ -4,6 +4,13 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.6 – Add Solid fixed
+
+**Fixed**
+- **Add > Solid**: the Solid Settings dialog opened, but the solid could get lost after OK.
+  - The command ran inside the plugin's own undo group; it now runs on its own, exactly like *Layer > New > Solid*, with its own *New Solid* undo step.
+  - **Alt** still adds an instant solid in the last color.
+
 ## 1.0.5 – The main panel no longer opens by itself
 
 **Changed**

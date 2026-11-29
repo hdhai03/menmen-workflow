@@ -776,7 +776,11 @@
     ADD.forEach(function (a) {
       var b = el('button', 'w-btn wr-btn wa-' + a[0] + (/^(solid|adjustment|camera)$/.test(a[0]) ? ' wr-main' : ''), '<svg viewBox="0 0 16 16">' + a[3] + '</svg><span>' + a[1] + '</span>');
       b.title = a[2];
-      b.addEventListener('click', function (e) { stop(e); ctx.run('addLayer', { kind: a[0] }, e); });
+      b.addEventListener('click', function (e) {
+        stop(e);
+        if (a[0] === 'solid' && !e.altKey) return ctx.run('newSolid', {}, e);  // After Effects' Solid Settings dialog
+        ctx.run('addLayer', { kind: a[0] }, e);
+      });
       root.appendChild(b);
     });
     // wide: every label · medium: Solid / Adj / Cam keep labels · narrow: icons only

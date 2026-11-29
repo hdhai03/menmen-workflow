@@ -115,16 +115,7 @@
         var L, k = o.kind || "solid", cx = c.width / 2, cy = c.height / 2;
         switch (k) {
             case "solid":
-                if (!o.alt) {  // like Layer > New > Solid: After Effects' own Solid Settings (name, size, color)
-                    var before = c.numLayers, sid = 0;
-                    try { sid = app.findMenuCommandId("Solid..."); } catch (e0) {}
-                    app.executeCommand(sid || 2038);
-                    // the dialog may still be open when the command returns: no "Cancelled" guess here
-                    if (c.numLayers === before) return "Solid Settings";
-                    var made = c.selectedLayers.length ? c.selectedLayers[0] : c.layer(1);
-                    try { lastColor = made.source.mainSource.color; } catch (e1) {}
-                    return made.name;
-                }
+                // (the Solid Settings dialog is newSolid, run outside an undo group)
                 // Alt: an instant comp-size solid in the last color used
                 L = c.layers.addSolid(o.color || lastColor, MMW.uniqueLayerName(c, "Solid"), c.width, c.height, c.pixelAspect, c.duration);
                 break;
@@ -181,6 +172,22 @@
         }
         place(c, L);
         return L.name;
+    };
+
+    // Layer > New > Solid: After Effects' own Solid Settings dialog (name, size, color). Read-only for
+    // MMW.run, so it is not wrapped in an undo group: the command records its own "New Solid" undo step,
+    // and running it inside a script undo group lost the new solid.
+    T.newSolid = function () {
+        var c = MMW.comp(), before = c.numLayers, sid = 0;
+        try { sid = app.findMenuCommandId("Solid..."); } catch (e0) {}
+        if (!sid) sid = 2038;
+        app.executeCommand(sid);
+        if (c.numLayers > before) {
+            var made = c.selectedLayers.length ? c.selectedLayers[0] : c.layer(1);
+            try { lastColor = made.source.mainSource.color; } catch (e1) {}
+            return made.name;
+        }
+        return "";
     };
 
     // ---------- split text ----------
