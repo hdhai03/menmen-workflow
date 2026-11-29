@@ -1,7 +1,7 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "date": "2026-11-29",
   "notes": [
-    "Decompose: the control null sits in the middle of the comp; layers keep the place they had in the precomp layer"
+    "Stagger and other keyframe tools keep the moved keyframes selected"
   ]
 }

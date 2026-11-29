@@ -4,6 +4,11 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.9 – Keyframes stay selected
+
+**Fixed**
+- **Stagger** (and every tool that moves keyframes: align keys, offset keys…) left the moved keyframes unselected. They now stay selected, so you can click Stagger again or keep working on them.
+
 ## 1.0.8 – Decompose null in the middle of the comp
 
 **Changed**

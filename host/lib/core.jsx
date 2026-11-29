@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.8";
+MMW.VERSION = "1.0.9";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
@@ -168,8 +168,10 @@ MMW.moveKeys = function (p, keys, fnTime) {
     var data = [], i;
     for (i = 0; i < keys.length; i++) data.push(MMW.readKey(p, keys[i]));
     for (i = keys.length - 1; i >= 0; i--) p.removeKey(keys[i]);
-    var newKeys = [];
-    for (i = 0; i < data.length; i++) newKeys.push(MMW.writeKey(p, data[i], fnTime(data[i], i)));
+    var newKeys = [], times = [];
+    for (i = 0; i < data.length; i++) { times.push(fnTime(data[i], i)); newKeys.push(MMW.writeKey(p, data[i], times[i])); }
+    // the moved keys stay selected (indices shift while keys are added, so they are found by time)
+    for (i = 0; i < times.length; i++) { try { p.setSelectedAtKey(p.nearestKeyIndex(times[i]), true); } catch (e) {} }
     return newKeys;
 };
 
