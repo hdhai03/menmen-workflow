@@ -725,3 +725,6 @@ body.native .ge-tool.ge-act { color: var(--text); }
 .sd-color { display: flex; align-items: center; gap: 6px; }
 .sd-color input[type=color] { width: 44px; height: 26px; }
 .sd-color .sd-hex { width: 90px; font-family: ui-monospace, monospace; }
+/* Snap off: items sit on their own grid cells; the dashed box shows where a dragged item lands */
+.q-grid.q-free { grid-auto-flow: row; position: relative; }
+.q-ghost { border: 1px dashed var(--accent); background: rgba(var(--accent-rgb), .12); pointer-events: none; }

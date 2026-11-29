@@ -4,6 +4,15 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.11 – Snap on / off when editing a layout
+
+**Added**
+- **Editing MenMen Tools** (or any user panel in Layout view) has a **Snap** button next to the Edit button.
+  - **Snap on** (default): tools pack together. Dropping one on another moves it before that one, as before.
+  - **Snap off**: every tool keeps its own place on the grid. Drag it onto any empty cells and it stays there, gaps included. A dashed box shows where it will land; cells that are already taken are refused.
+- Turning Snap off keeps the layout as it is on screen. Turning it back on packs the tools in their on-screen order.
+- New items added while Snap is off take the first free cell.
+
 ## 1.0.10 – Decompose keeps the layers in place
 
 **Fixed**

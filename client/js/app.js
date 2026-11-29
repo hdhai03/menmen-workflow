@@ -151,6 +151,7 @@
     grid: '<rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><rect x="9" y="9" width="4.5" height="4.5"/>',
     list: '<path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.8" cy="4" r=".8"/><circle cx="2.8" cy="8" r=".8"/><circle cx="2.8" cy="12" r=".8"/>',
     plus: '<path d="M8 3v10M3 8h10"/>', search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>',
+    snap: '<path d="M4 3v5a4 4 0 0 0 8 0V3"/><path d="M4 5.5h2.5M9.5 5.5H12"/>',
     eyeOff: '<path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z"/><path d="M3 13L13 3"/>',
     gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>',
     refresh: '<path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v3h-3"/>',
@@ -746,6 +747,11 @@
         })), { minWidth: 200 });
       }));
       if (slot.kind === 'category' && slot.id === 'scripts') scriptButtons().forEach(function (b) { head.appendChild(b); });
+      if (slot.kind === 'user' && st.edit && S.data.userPanels[slot.id]) {
+        var up0 = S.data.userPanels[slot.id];
+        head.appendChild(svgBtn(up0.free ? '' : 'on', up0.free ? 'Snap off: place tools on any grid cell (click to pack them again)' : 'Snap on: tools pack together (click to place them anywhere on the grid)',
+          ICONS.snap, function () { toggleSnap(up0); }));
+      }
       if (slot.kind === 'user') head.appendChild(svgBtn(st.edit ? 'on' : '', 'Edit (drag to reorder)', ICONS.edit, function () { st.edit = !st.edit; render(); }));
       else head.appendChild(svgBtn(st.edit ? 'on' : '', 'Hide / show tools', ICONS.eyeOff, function () { st.edit = !st.edit; render(); }));
     }
@@ -906,9 +912,31 @@
       else if (manual) U.toast('You have the latest version (' + r.current + ')', true);
     }, function (err) { if (manual) U.toast('Update check failed: ' + err.message, false); });
   }
+  // Snap off (u.free): every item keeps its own grid cell (it.x = column, it.r = half-row), gaps allowed.
+  // Turning it off takes the positions the items have now; turning it on packs them in that order.
+  function toggleSnap(u) {
+    var grid = document.querySelector('.q-grid'), dm = grid && grid._dims;
+    if (!u.free && grid && dm) {
+      var cells = grid.querySelectorAll(':scope > .q-cell[data-idx]');
+      for (var i = 0; i < cells.length; i++) {
+        var c = cells[i], it = u.items[Number(c.dataset.idx)];
+        if (!it) continue;
+        it.x = Math.max(0, Math.round(c.offsetLeft / (dm.cell + dm.gap)));
+        it.r = Math.max(0, Math.round(c.offsetTop / (dm.half + dm.gap)));
+      }
+      u.free = true;
+    } else {
+      // back to packing: keep the on-screen order (top to bottom, left to right)
+      u.items.sort(function (a, b) { return ((a.r || 0) - (b.r || 0)) || ((a.x || 0) - (b.x || 0)); });
+      u.free = false;
+    }
+    S.save(); render();
+  }
   function renderLayout(body, slot) {
     var grid = el('div', 'q-grid'), user = slot.kind === 'user', u = user ? S.data.userPanels[slot.id] : null;
+    if (u && u.free) { grid.classList.add('q-free'); grid.dataset.free = 1; }
     body.appendChild(grid);
+    if (u && u.free && st.edit) freeDrop(grid, u);
     var items = user ? u.items : T.inCat(slot.id).filter(function (t) { return !S.isHidden(slot.id, t.id); })
       .map(function (t) { return { type: 'tool', tool: t.id }; });
     items.forEach(function (it, idx) { grid.appendChild(layoutCell(it, idx, u)); });
@@ -942,6 +970,8 @@
         c.style.gridRow = 'span ' + 2 * Number(c.dataset.h || 1);
       });
       grid.classList.toggle('q-narrow', cols < 2);
+      grid._dims = { cols: cols, cell: cell, half: half, gap: gap };
+      if (grid.dataset.free) placeFree(grid, cols);
     };
     grid._refit = apply;
     apply();
@@ -955,6 +985,64 @@
       lastW = w;
       apply();
     }).observe(grid);
+  }
+  // Snap off: put each cell at its own column / half-row (the spans set above stay)
+  function placeFree(grid, cols) {
+    var end = 0;
+    Array.prototype.forEach.call(grid.children, function (c) {
+      if (c.dataset.r === undefined) return;
+      var r = Number(c.dataset.r) || 0, colSpan = /span (\d+)/.exec(c.style.gridColumn), rowSpan = /span (\d+)/.exec(c.style.gridRow);
+      var w = c.style.gridColumn.indexOf('-1') >= 0 ? cols : Math.min(cols, colSpan ? Number(colSpan[1]) : 1);
+      var h = rowSpan ? Number(rowSpan[1]) : 2;
+      var x = w >= cols ? 0 : Math.max(0, Math.min(Number(c.dataset.x) || 0, cols - w));
+      c.style.gridColumn = (x + 1) + ' / span ' + w;
+      c.style.gridRow = (r + 1) + ' / span ' + h;
+      end = Math.max(end, r + h);
+    });
+    var add = grid.querySelector(':scope > .q-add');
+    if (add) { add.style.gridColumn = '1 / span 1'; add.style.gridRow = (end + 1) + ' / span 2'; }
+  }
+  // Snap off, editing: dropping a dragged cell puts it on the grid cell under the pointer (if it is free)
+  function freeDrop(grid, u) {
+    var ghost = el('div', 'q-ghost');
+    var target = function (e) {
+      var dm = grid._dims, b = grid.getBoundingClientRect();
+      if (!dm) return null;
+      return { x: Math.max(0, Math.floor((e.clientX - b.left) / (dm.cell + dm.gap))), r: Math.max(0, Math.floor((e.clientY - b.top) / (dm.half + dm.gap))) };
+    };
+    grid.addEventListener('dragover', function (e) {
+      if (!st.dragIdx && st.dragIdx !== 0) return;
+      e.preventDefault();
+      var t = target(e), dm = grid._dims, it = u.items[st.dragIdx], sz = cellSize(it);
+      if (!t) return;
+      var w = Math.min(dm.cols, sz[0]), x = Math.min(t.x, Math.max(0, dm.cols - w));
+      var cellEl = grid.querySelector(':scope > .q-cell[data-idx="' + st.dragIdx + '"]'), rs = cellEl ? /span (\d+)/.exec(cellEl.style.gridRow) : null;
+      ghost.style.gridColumn = (x + 1) + ' / span ' + w;
+      ghost.style.gridRow = (t.r + 1) + ' / span ' + (rs ? Number(rs[1]) : 2 * sz[1]);
+      if (!ghost.parentNode) grid.appendChild(ghost);
+    });
+    grid.addEventListener('dragleave', function (e) { if (e.target === grid && ghost.parentNode) ghost.remove(); });
+    grid.addEventListener('drop', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (ghost.parentNode) ghost.remove();
+      var idx = st.dragIdx; st.dragIdx = null;
+      var it = u.items[idx], t = target(e);
+      if (!it || !t) return;
+      // the target area must not cover another item
+      var dm = grid._dims, sz = cellSize(it), me = grid.querySelector(':scope > .q-cell[data-idx="' + idx + '"]');
+      var w = Math.min(dm.cols, sz[0]), x = Math.min(t.x, Math.max(0, dm.cols - w));
+      var rs = me ? /span (\d+)/.exec(me.style.gridRow) : null, h = rs ? Number(rs[1]) : 2 * sz[1];
+      var gb = grid.getBoundingClientRect();
+      var L = gb.left + x * (dm.cell + dm.gap), T0 = gb.top + t.r * (dm.half + dm.gap);
+      var R2 = L + w * dm.cell + (w - 1) * dm.gap, B2 = T0 + h * dm.half + (h - 1) * dm.gap;
+      var hit = Array.prototype.some.call(grid.querySelectorAll(':scope > .q-cell[data-idx]'), function (c) {
+        if (c === me) return false;
+        var r = c.getBoundingClientRect();
+        return r.left < R2 - 1 && r.right > L + 1 && r.top < B2 - 1 && r.bottom > T0 + 1;
+      });
+      if (hit) { U.toast('That spot is taken - drop it on empty cells', false); return; }
+      it.x = x; it.r = t.r; S.save(); render();
+    });
   }
   // Full-width widget: graph height ~ half the width (110-260px) + its toolbar rows, rounded up to whole cells.
   function fitFull(c, cols, cell, gap, half) {
@@ -999,19 +1087,23 @@
     n.dataset.h = sz[1];
     if (t && t.widget && SLIM[t.widget]) { n.dataset.slim = 1; n.classList.add('q-slim'); }
     if (!u) return n;
+    n.dataset.idx = idx;
+    if (u.free && it.r !== undefined) { n.dataset.x = it.x || 0; n.dataset.r = it.r; }  // new items find a free cell themselves
     n.addEventListener('contextmenu', function (e) { e.preventDefault(); itemMenu(u.id, it, e); });
     if (st.edit) {
       n.classList.add('editable'); n.draggable = true;
-      n.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', String(idx)); n.classList.add('dragging'); });
-      n.addEventListener('dragend', function () { n.classList.remove('dragging'); });
-      n.addEventListener('dragover', function (e) { e.preventDefault(); n.classList.add('drop'); });
-      n.addEventListener('dragleave', function () { n.classList.remove('drop'); });
-      n.addEventListener('drop', function (e) {
-        e.preventDefault();
-        var from = Number(e.dataTransfer.getData('text/plain'));
-        if (isNaN(from) || from === idx) return;
-        u.items.splice(idx, 0, u.items.splice(from, 1)[0]); S.save(); render();
-      });
+      n.addEventListener('dragstart', function (e) { st.dragIdx = idx; e.dataTransfer.setData('text/plain', String(idx)); n.classList.add('dragging'); });
+      n.addEventListener('dragend', function () { n.classList.remove('dragging'); st.dragIdx = null; });
+      if (!u.free) {  // Snap on: dropping on another item puts this one before it
+        n.addEventListener('dragover', function (e) { e.preventDefault(); n.classList.add('drop'); });
+        n.addEventListener('dragleave', function () { n.classList.remove('drop'); });
+        n.addEventListener('drop', function (e) {
+          e.preventDefault();
+          var from = Number(e.dataTransfer.getData('text/plain'));
+          if (isNaN(from) || from === idx) return;
+          u.items.splice(idx, 0, u.items.splice(from, 1)[0]); S.save(); render();
+        });
+      }
       n.appendChild(svgBtn('del-x', 'Delete', ICONS.close, function () { u.items.splice(idx, 1); S.save(); render(); }));
       var rs = el('div', 'q-resize'); rs.title = 'Drag to resize';
       rs.addEventListener('mousedown', function (e) {
