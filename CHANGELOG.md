@@ -4,6 +4,22 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.16 – Text Box settings
+
+**Added**
+- **Text Box Generator**: the box has a full set of controls in its Effect Controls.
+
+  | Group | Controls |
+  |---|---|
+  | **Shape** | Shape Type (Rectangle / Pill), Roundness |
+  | **Size** | Lock Size + Sample Time: the box keeps the size the text has at that time, for typewriter or animated text |
+  | **Fill** | Enable Fill, Fill Color, Fill Opacity |
+  | **Stroke** | Enable Stroke, Stroke Color, Stroke Width, Stroke Distance (space between the box and the stroke), Stroke Opacity, Dash / Gap (Dash 0 = solid line) |
+  | **Margins** | Margin Left / Right / Top / Bottom |
+  | **Transform** | Uniform Scale %, Scale X / Y %, Anchor X / Y % (the point the box scales from, in % of the box), Offset X / Y % (of the box size), Skew |
+
+- **Boxes made before**: select them and run the tool. They get the new controls, and their Padding X / Y become the margins; the fill color is kept.
+
 ## 1.0.15 – Text Box parented to its text
 
 **Changed**

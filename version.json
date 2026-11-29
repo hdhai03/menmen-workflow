@@ -1,7 +1,7 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.16",
   "date": "2026-11-29",
   "notes": [
-    "Text Box: the box is parented to its text; duplicated pairs follow their own text (size, position, rotation)"
+    "Text Box: shape type, lock size, fill, stroke (distance, dash), four margins and scale / anchor / offset / skew in the box's Effect Controls"
   ]
 }
