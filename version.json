@@ -1,7 +1,7 @@
 {
-  "version": "1.0.11",
+  "version": "1.0.12",
   "date": "2026-11-29",
   "notes": [
-    "Edit layout: Snap on / off - with Snap off, place tools on any grid cell (gaps allowed)"
+    "Stagger: every moved keyframe stays selected, across several layers / properties"
   ]
 }

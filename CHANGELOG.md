@@ -4,6 +4,11 @@ All notable changes to MenMen Workflow. Versions follow `version.json`; the **Up
 
 ---
 
+## 1.0.12 – Stagger keeps all keys selected
+
+**Fixed**
+- **Stagger** on keys spread over several layers or properties left only some of them selected; for example 4 keys on 2 layers came back with 2 selected. Moving keys on one property can drop the key selection on the others, so Stagger now selects every moved key again at the end.
+
 ## 1.0.11 – Snap on / off when editing a layout
 
 **Added**

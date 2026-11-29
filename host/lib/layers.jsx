@@ -170,7 +170,7 @@
                 var pos = []; for (var i1 = 0; i1 < a.length; i1++) pos[a[i1]] = i1;
                 return pos;
             };
-            var lids = {}, nl = 0, nk = 0, i;
+            var lids = {}, nl = 0, nk = 0, i, moved = [];
             for (i = 0; i < keyed.length; i++) if (!lids[keyed[i].layer.index]) { lids[keyed[i].layer.index] = true; nl++; }
             if (nl > 1) {  // per layer, in timeline order (top -> bottom), keeping each layer's own key spacing
                 var ls = [], seen = {};
@@ -184,9 +184,10 @@
                 for (i = 0; i < keyed.length; i++) {
                     var L0 = keyed[i].layer.index, k = MMW.indexOf(ls, L0);
                     var dl = align ? c.time - minT[L0] : slot(lpos[k]) * step;
-                    MMW.moveKeys(keyed[i].prop, keyed[i].keys, function (d) { return d.t + dl; });
+                    moved.push({ layer: keyed[i].layer, prop: keyed[i].prop, times: MMW.moveKeys(keyed[i].prop, keyed[i].keys, function (d) { return d.t + dl; }).times });
                     nk += keyed[i].keys.length;
                 }
+                MMW.reselectKeys(moved);
                 return align ? "Aligned " + nk + " keyframe(s) of " + nl + " layers to the playhead." : "Offset the keyframes of " + nl + " layers by " + num + " frame(s)" + (group > 1 ? " every " + group : " each") + ".";
             }
             if (keyed.length > 1) {  // one layer, several properties: per property (top -> bottom)
@@ -194,20 +195,23 @@
                 for (i = 0; i < keyed.length; i++) {
                     var p0 = keyed[i].prop.keyTime(keyed[i].keys[0]);
                     var dp = align ? c.time - p0 : slot(ppos[i]) * step;
-                    MMW.moveKeys(keyed[i].prop, keyed[i].keys, function (d) { return d.t + dp; });
+                    moved.push({ layer: keyed[i].layer, prop: keyed[i].prop, times: MMW.moveKeys(keyed[i].prop, keyed[i].keys, function (d) { return d.t + dp; }).times });
                     nk += keyed[i].keys.length;
                 }
+                MMW.reselectKeys(moved);
                 return align ? "Aligned " + keyed.length + " properties to the playhead." : "Offset " + keyed.length + " properties by " + num + " frame(s)" + (group > 1 ? " every " + group : " each") + ".";
             }
             // one property: per keyframe
             var K = keyed[0], kpos = ordered(K.keys.length);
             if (align) {
                 var first = K.prop.keyTime(K.keys[0]);
-                MMW.moveKeys(K.prop, K.keys, function (d) { return d.t + c.time - first; });
+                moved.push({ layer: K.layer, prop: K.prop, times: MMW.moveKeys(K.prop, K.keys, function (d) { return d.t + c.time - first; }).times });
+                MMW.reselectKeys(moved);
                 return "Moved " + K.keys.length + " keyframe(s) to the playhead.";
             }
             if (K.keys.length < 2) MMW.fail("Select at least 2 keyframes (or keys on several properties / layers).");
-            MMW.moveKeys(K.prop, K.keys, function (d, idx) { return d.t + slot(kpos[idx]) * step; });
+            moved.push({ layer: K.layer, prop: K.prop, times: MMW.moveKeys(K.prop, K.keys, function (d, idx) { return d.t + slot(kpos[idx]) * step; }).times });
+            MMW.reselectKeys(moved);
             return "Spread " + K.keys.length + " keyframes by " + num + " frame(s)" + (group > 1 ? " every " + group : " each") + ".";
         }
         if (!align && layers.length < 2) MMW.fail("Select at least 2 layers (or some keyframes).");

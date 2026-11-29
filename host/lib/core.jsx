@@ -1,5 +1,5 @@
 // core.jsx - helpers shared by all tools (ES3, ExtendScript).
-MMW.VERSION = "1.0.11";
+MMW.VERSION = "1.0.12";
 
 MMW.fail = function (msg) { throw new Error(msg); };
 
@@ -172,7 +172,19 @@ MMW.moveKeys = function (p, keys, fnTime) {
     for (i = 0; i < data.length; i++) { times.push(fnTime(data[i], i)); newKeys.push(MMW.writeKey(p, data[i], times[i])); }
     // the moved keys stay selected (indices shift while keys are added, so they are found by time)
     for (i = 0; i < times.length; i++) { try { p.setSelectedAtKey(p.nearestKeyIndex(times[i]), true); } catch (e) {} }
+    newKeys.times = times;
     return newKeys;
+};
+// Select the keys at these times again, on every property moved by a tool (moving keys on one layer can
+// drop the key selection on the others, so this runs once at the end): moved = [{layer, prop, times}]
+MMW.reselectKeys = function (moved) {
+    var i, j;
+    for (i = 0; i < moved.length; i++) { try { moved[i].layer.selected = true; } catch (e0) {} }
+    for (i = 0; i < moved.length; i++) {
+        for (j = 0; j < moved[i].times.length; j++) {
+            try { moved[i].prop.setSelectedAtKey(moved[i].prop.nearestKeyIndex(moved[i].times[j]), true); } catch (e1) {}
+        }
+    }
 };
 
 MMW.addVec = function (a, b) {
